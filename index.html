@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lawry's Staffing Agency — Launch Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0D1F3C;--navy2:#1A3358;--gold:#C8973A;--bg:#F4F6FB;--white:#fff;--border:#DDE2EE;--text:#1A2540;--text2:#4A5578;--text3:#8891A8;--r:10px;--rs:6px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+/* LOADING */
+#loading{display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:12px}
+.spin{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--navy);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* SHARED HEADER */
+.site-hdr{background:var(--navy);color:#fff;padding:1.1rem 1.5rem .7rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem}
+.hdr-left h1{font-size:16px;font-weight:600;color:#fff}
+.hdr-left p{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px}
+.hdr-stats{display:flex;gap:1.25rem}
+.stat-n{font-size:20px;font-weight:600;color:var(--gold);line-height:1}
+.stat-l{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.05em;margin-top:1px}
+.ob-lbl{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.ob{height:4px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}
+.ob-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .3s}
+/* TABS */
+.mtabs{display:flex;overflow-x:auto;scrollbar-width:none;background:var(--navy2)}
+.mtabs::-webkit-scrollbar{display:none}
+.mtab{flex:1;min-width:80px;padding:.55rem .4rem .45rem;cursor:pointer;border:none;background:transparent;color:rgba(255,255,255,.5);font-size:12px;font-weight:500;border-bottom:2px solid transparent;white-space:nowrap;text-align:center;transition:color .15s}
+.mtab.active{color:#fff;border-bottom-color:var(--gold)}
+.t-num{font-size:10px;opacity:.6;display:block;margin-bottom:1px}
+.t-pct{font-size:10px;display:block;margin-top:2px;color:#C8973A}
+/* MAIN */
+.main{max-width:860px;margin:0 auto;padding:1.5rem 1rem 3rem}
+/* PANELS */
+.panel{display:none}.panel.active{display:block}
+/* MONTH HEADER */
+.mhdr{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:.875rem;box-shadow:0 1px 4px rgba(13,31,60,.06)}
+.mhdr-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.625rem}
+.m-title{font-size:14px;font-weight:600;color:var(--navy)}
+.m-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.m-pct{font-size:13px;font-weight:600;color:var(--navy)}
+.mbar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.mbar-fill{height:100%;background:#1A7F6E;border-radius:3px;transition:width .3s}
+.m-cnt{font-size:11px;color:var(--text3);margin-top:5px}
+/* LOCKED PANEL */
+.locked-panel{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:2.5rem 1.5rem;text-align:center;box-shadow:0 1px 4px rgba(13,31,60,.06)}
+.lock-icon{font-size:32px;margin-bottom:.75rem}
+.lock-title{font-size:16px;font-weight:600;color:var(--navy);margin-bottom:.5rem}
+.lock-sub{font-size:13px;color:var(--text2);line-height:1.6;max-width:380px;margin:0 auto}
+/* CATEGORIES */
+.cat-sec{margin-bottom:1.1rem}
+.cat-lbl{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:.4rem;padding-left:2px}
+.cat-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+/* TASK CARDS */
+.tcard{background:var(--white);border:1px solid var(--border);border-radius:var(--rs);margin-bottom:.3rem;overflow:hidden;box-shadow:0 1px 3px rgba(13,31,60,.05);transition:border-color .15s}
+.tcard:hover{border-color:#C0C8DC}
+.tcard.done{opacity:.6}
+.tcard.done .t-title{text-decoration:line-through;color:var(--text3)}
+.t-main{display:flex;align-items:flex-start;gap:.6rem;padding:.6rem .875rem;cursor:pointer}
+.chk{flex-shrink:0;margin-top:1px;width:16px;height:16px;border-radius:3px;border:1.5px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+.chk:hover{border-color:var(--navy)}
+.chk.on{background:var(--navy);border-color:var(--navy)}
+.chk svg{display:none}
+.chk.on svg{display:block}
+.t-body{flex:1;min-width:0}
+.t-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.t-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.4}
+.badge{font-size:10px;font-weight:600;padding:1px 6px;border-radius:20px;white-space:nowrap}
+.chev{margin-left:auto;flex-shrink:0;color:var(--text3);font-size:12px;transition:transform .2s;padding-left:.4rem}
+.tcard.open .chev{transform:rotate(180deg)}
+.tdet{display:none;padding:0 .875rem .75rem 2.4rem;border-top:1px solid var(--bg)}
+.tcard.open .tdet{display:block}
+.t-desc{font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:.5rem}
+.t-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--navy);background:var(--bg);border:1px solid var(--border);padding:3px 8px;border-radius:20px;text-decoration:none;margin-bottom:.5rem;transition:background .15s}
+.t-link:hover{background:var(--border)}
+.n-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.t-notes{width:100%;min-height:52px;font-size:12px;color:var(--text);font-family:inherit;border:1px solid var(--border);border-radius:var(--rs);padding:.4rem .5rem;resize:vertical;outline:none;background:var(--bg);line-height:1.5;transition:border-color .15s}
+.t-notes:focus{border-color:var(--navy);background:var(--white)}
+.t-notes::placeholder{color:var(--text3)}
+/* CONSULTANT PIN VIEW */
+#pinView{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem}
+.pin-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:2.5rem 2rem;max-width:380px;width:100%;box-shadow:0 4px 24px rgba(13,31,60,.1);text-align:center}
+.pin-logo{width:52px;height:52px;background:var(--navy);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto .875rem}
+.pin-logo svg{fill:#C8973A}
+.pin-title{font-size:18px;font-weight:600;color:var(--navy);margin-bottom:.375rem}
+.pin-sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem;line-height:1.5}
+.pin-input{width:100%;padding:.625rem .75rem;border:1.5px solid var(--border);border-radius:var(--rs);font-size:16px;text-align:center;letter-spacing:.15em;outline:none;font-family:inherit;transition:border-color .15s;margin-bottom:.75rem}
+.pin-input:focus{border-color:var(--navy)}
+.pin-btn{width:100%;padding:.7rem;background:var(--navy);color:#fff;border:none;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
+.pin-btn:hover{background:var(--navy2)}
+.pin-err{font-size:12px;color:#A32D2D;margin-top:.5rem;min-height:16px}
+.pin-back{font-size:12px;color:var(--text3);margin-top:1rem;cursor:pointer;text-decoration:underline;border:none;background:none}
+/* CONSULTANT DASHBOARD */
+#consultView{display:none}
+.consult-hdr{background:var(--navy);color:#fff;padding:1rem 1.5rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.c-hdr-left h2{font-size:15px;font-weight:600}
+.c-hdr-left p{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.c-hdr-right{display:flex;align-items:center;gap:.75rem}
+.c-back-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:.35rem .8rem;border-radius:var(--rs);font-size:12px;cursor:pointer;text-decoration:none}
+.c-back-btn:hover{background:rgba(255,255,255,.2)}
+.consult-main{max-width:960px;margin:0 auto;padding:1.5rem 1rem 3rem}
+/* METRIC CARDS */
+.metric-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem}
+.metric{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:.875rem 1rem;box-shadow:0 1px 4px rgba(13,31,60,.06)}
+.metric-n{font-size:22px;font-weight:600;margin-bottom:3px}
+.metric-l{font-size:11px;color:var(--text2)}
+.metric-n.green{color:#1A7F6E}
+.metric-n.amber{color:#854F0B}
+.metric-n.red{color:#A32D2D}
+.metric-n.navy{color:var(--navy)}
+/* MONTH CONTROL TABLE */
+.section-hdr{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.75rem}
+.month-control-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:1.75rem}
+.mc-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.1rem;box-shadow:0 1px 4px rgba(13,31,60,.06)}
+.mc-card.locked{opacity:.75;background:#F8F9FC}
+.mc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.625rem}
+.mc-title{font-size:13px;font-weight:600;color:var(--navy)}
+.mc-status{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.mc-status.unlocked{background:#E1F5EE;color:#1A7F6E}
+.mc-status.locked{background:#F3F4F6;color:#374151}
+.mc-bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-bottom:.5rem}
+.mc-bar-fill{height:100%;background:#1A7F6E;border-radius:3px;transition:width .3s}
+.mc-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:.625rem}
+.mc-days{font-size:11px;color:var(--text3)}
+.mc-behind{font-size:11px;color:#A32D2D;font-weight:500}
+.mc-btn{padding:.35rem .75rem;font-size:12px;font-weight:600;border-radius:var(--rs);cursor:pointer;border:1.5px solid;transition:all .15s}
+.mc-btn.unlock{background:#E1F5EE;color:#1A7F6E;border-color:#1A7F6E}
+.mc-btn.unlock:hover{background:#1A7F6E;color:#fff}
+.mc-btn.lock{background:#FCEBEB;color:#A32D2D;border-color:#A32D2D}
+.mc-btn.lock:hover{background:#A32D2D;color:#fff}
+/* DETAIL TABS */
+.dtabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.dtab{padding:.6rem 1rem;font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text2);border-bottom:2px solid transparent;transition:color .15s}
+.dtab.active{color:var(--navy);border-bottom-color:var(--navy)}
+.dtab-panel{display:none}.dtab-panel.active{display:block}
+/* INCOMPLETE TASKS LIST */
+.inc-month-group{margin-bottom:1.25rem}
+.inc-month-title{font-size:12px;font-weight:600;color:var(--navy);background:var(--bg);border:1px solid var(--border);padding:.4rem .75rem;border-radius:var(--rs);margin-bottom:.5rem;display:flex;align-items:center;justify-content:space-between}
+.inc-count{font-size:11px;background:#FCEBEB;color:#A32D2D;padding:1px 7px;border-radius:20px;font-weight:600}
+.inc-count.ok{background:#E1F5EE;color:#1A7F6E}
+.inc-task{display:flex;align-items:flex-start;gap:.5rem;padding:.45rem .5rem;border-radius:var(--rs);font-size:12px;color:var(--text);border:1px solid transparent;margin-bottom:2px}
+.inc-task.behind{background:#FEF3C7;border-color:#FDE68A}
+.inc-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.inc-badge{font-size:10px;font-weight:600;padding:1px 6px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.behind-tag{font-size:10px;font-weight:600;color:#92400E;background:#FEF3C7;padding:1px 6px;border-radius:20px;flex-shrink:0}
+/* NOTES LIST */
+.note-card{background:var(--white);border:1px solid var(--border);border-radius:var(--rs);padding:.75rem 1rem;margin-bottom:.625rem;box-shadow:0 1px 3px rgba(13,31,60,.05)}
+.note-task-title{font-size:13px;font-weight:500;color:var(--navy);margin-bottom:.375rem}
+.note-meta{font-size:11px;color:var(--text3);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.note-text{font-size:13px;color:var(--text2);line-height:1.6;background:var(--bg);padding:.5rem .625rem;border-radius:var(--rs);border-left:3px solid var(--border)}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text3);font-size:13px}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spin"></div>
+  <p style="font-size:13px;color:#8891A8">Loading tracker…</p>
+</div>
+
+<!-- CLIENT VIEW -->
+<div id="clientView" style="display:none">
+  <header class="site-hdr">
+    <div class="hdr-row">
+      <div class="hdr-left">
+        <h1>Lawry's Staffing Agency — Launch Tracker</h1>
+        <p>New York · LTC &amp; Nursing Home Focus · 6-Month Plan</p>
+      </div>
+      <div class="hdr-stats">
+        <div style="text-align:right"><div class="stat-n" id="cDone">0</div><div class="stat-l">Done</div></div>
+        <div style="text-align:right"><div class="stat-n" id="cTotal">0</div><div class="stat-l">Total</div></div>
+      </div>
+    </div>
+    <div class="ob-lbl">Overall progress</div>
+    <div class="ob"><div class="ob-fill" id="cOBar" style="width:0%"></div></div>
+    <div class="mtabs" id="cTabs"></div>
+  </header>
+  <main class="main" id="cPanels"></main>
+</div>
+
+<!-- CONSULTANT PIN VIEW -->
+<div id="pinView" style="display:none">
+  <div class="pin-card">
+    <div class="pin-logo">
+      <svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5L12 1zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+    </div>
+    <h2 class="pin-title">Consultant Access</h2>
+    <p class="pin-sub">Enter your consultant PIN to view Lawry's progress dashboard and manage month unlocking.</p>
+    <input class="pin-input" type="password" id="pinInput" placeholder="••••••••••" maxlength="20" />
+    <button class="pin-btn" onclick="submitPin()">Access Dashboard</button>
+    <div class="pin-err" id="pinErr"></div>
+    <button class="pin-back" onclick="showClient()">← Back to client view</button>
+  </div>
+</div>
+
+<!-- CONSULTANT DASHBOARD -->
+<div id="consultView" style="display:none">
+  <header class="consult-hdr">
+    <div class="c-hdr-left">
+      <h2>Consultant Dashboard</h2>
+      <p>Lawry's Staffing Agency — Real-time launch progress</p>
+    </div>
+    <div class="c-hdr-right">
+      <a class="c-back-btn" href="/" onclick="showClient();return false">← Client view</a>
+    </div>
+  </header>
+  <div class="consult-main">
+    <div class="metric-row" id="cMetrics"></div>
+    <div class="section-hdr">Month control — unlock months when Lawry is ready</div>
+    <div class="month-control-grid" id="mcGrid"></div>
+    <div class="dtabs">
+      <button class="dtab active" onclick="switchDTab(0,this)">Incomplete tasks</button>
+      <button class="dtab" onclick="switchDTab(1,this)">Notes from Lawry</button>
+    </div>
+    <div id="dtab0" class="dtab-panel active"></div>
+    <div id="dtab1" class="dtab-panel"></div>
+  </div>
+</div>
+
+<script>
+const API = '/.netlify/functions/api';
+let appState = null;
+let consultPin = null;
+
+/* ─── TASK DATA ─────────────────────────────────────── */
+const CS={legal:{dot:'#A32D2D',bg:'#FCEBEB',tx:'#A32D2D',lb:'Legal'},financial:{dot:'#1A7F6E',bg:'#E1F5EE',tx:'1A7F6E',lb:'Financial'},tech:{dot:'#2555A8',bg:'#EAF0FB',tx:'#2555A8',lb:'Tech'},office:{dot:'#854F0B',bg:'#FEF0DA',tx:'#854F0B',lb:'Office'},insurance:{dot:'#6B2D8B',bg:'#F5EAFA',tx:'#6B2D8B',lb:'Insurance'},recruiting:{dot:'#5B21B6',bg:'#EDE9FE',tx:'#5B21B6',lb:'Recruiting'},sales:{dot:'#0E7A87',bg:'#E0F6F8',tx:'#0E7A87',lb:'Sales'},operations:{dot:'#374151',bg:'#F3F4F6',tx:'#374151',lb:'Operations'},compliance:{dot:'#92400E',bg:'#FEF3C7',tx:'#92400E',lb:'Compliance'},marketing:{dot:'#BE185D',bg:'#FDE7F3',tx:'#BE185D',lb:'Marketing'},growth:{dot:'#047857',bg:'#D1FAE5',tx:'#047857',lb:'Growth'}};
+
+const D=[
+{id:1,title:"Foundation",sub:"Weeks 1–4 · LLC, EIN, bank account, office setup, branding",cats:[
+{n:"Legal & Government",c:"legal",t:[
+{id:"1L1",tt:"File LLC Articles of Organization — NY Dept of State",d:"Submit online at dos.ny.gov. Fee: $200. Processing: 1–2 weeks. First legal step — everything depends on this.",u:"https://www.dos.ny.gov/corps/llcguide.html",ul:"NY DOS LLC Guide"},
+{id:"1L2",tt:"Apply for EIN (free, instant) — IRS.gov",d:"Free and instant online. Required for bank account, payroll, and contracts. Do this the same day as the LLC filing.",u:"https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online",ul:"IRS EIN Application"},
+{id:"1L3",tt:"Start NY LLC newspaper publication requirement",d:"NY requires LLC notice in 2 newspapers for 6 consecutive weeks in your filing county. Cost: $1,200–$1,800. Contact county clerk for approved newspaper list.",u:"https://www.dos.ny.gov/corps/llcguide.html",ul:"NY Publication Requirements"},
+{id:"1L4",tt:"Have partner operating agreement drafted and signed",d:"Before any money moves. Cover: ownership %, roles, salary draw timing (month 4 minimum), buyout clause, IP ownership. NY business attorney: ~$500–800.",u:"https://www.nysba.org/for-the-public/find-an-attorney/",ul:"Find NY Business Attorney"},
+{id:"1L5",tt:"Register for NY State business taxes",d:"Once EIN and LLC are approved, register for NY state business taxes at the NY Dept of Taxation and Finance.",u:"https://www.tax.ny.gov/bus/ads/startbiz.htm",ul:"NY Tax Registration"},
+{id:"1L6",tt:"Register for NY Unemployment Insurance (employer)",d:"Register with NY Dept of Labor before your first hire. Fines apply for operating without this.",u:"https://www.labor.ny.gov/ui/bNYS/beforeyoubegin.shtm",ul:"NY UI Registration"},
+{id:"1L7",tt:"Schedule consult with NY healthcare staffing attorney",d:"You'll need this attorney in Month 2 for your client contract and nurse employment agreement. Budget: $800–2,000. Search NYSBA.",u:"https://www.nysba.org/for-the-public/find-an-attorney/",ul:"NY Bar Attorney Finder"},
+]},
+{n:"Financial Setup",c:"financial",t:[
+{id:"1F1",tt:"Open Mercury business bank account (free) or Chase Business Complete",d:"Mercury: free, no fees — open in 10 min at mercury.com. Chase: $15/month (waivable with $2K balance). Never mix personal and business funds.",u:"https://mercury.com",ul:"Open Mercury Account"},
+{id:"1F2",tt:"Fund business account with startup capital",d:"Transfer your $10K–$25K startup capital into the business account. Record in QuickBooks as an owner capital contribution.",u:"",ul:""},
+{id:"1F3",tt:"Subscribe to QuickBooks Online (~$35/month) — set up from day 1",d:"Don't wait — retroactive bookkeeping is painful. Connect to your bank account. Track every expense from week 1.",u:"https://quickbooks.intuit.com/online/",ul:"QuickBooks Online"},
+{id:"1F4",tt:"Get 3 Workers' Comp insurance quotes — NYSIF + 2 private carriers",d:"NY Workers' Comp for healthcare staffing: $4–7 per $100 of payroll. Get quotes from NYSIF plus two private brokers. Binding takes 1–2 weeks.",u:"https://ww3.nysif.com",ul:"NYSIF Quotes"},
+]},
+{n:"Technology & Software",c:"tech",t:[
+{id:"1T1",tt:"Subscribe to Google Workspace Starter (~$6/user/month)",d:"Professional email @youragency.com, Drive, Docs, Sheets, Meet. Set up for both partners.",u:"https://workspace.google.com",ul:"Google Workspace"},
+{id:"1T2",tt:"Register domain name (~$15/year) — Namecheap",d:"Choose a clean .com name. Register at Namecheap or GoDaddy. Connect to Google Workspace email immediately.",u:"https://www.namecheap.com",ul:"Namecheap Domains"},
+{id:"1T3",tt:"Get business phone line — OpenPhone (~$15/month)",d:"Never use personal cell for client or nurse calls. OpenPhone gives you a business number with call recording as an app on your existing phone.",u:"https://www.openphone.com",ul:"OpenPhone"},
+{id:"1T4",tt:"Set up password manager — Bitwarden (free)",d:"You'll have 15–20 platform logins by month 2. Bitwarden lets you share a secure vault with your partner.",u:"https://bitwarden.com",ul:"Bitwarden (Free)"},
+{id:"1T5",tt:"Confirm laptop/computer is business-ready",d:"Need a reliable machine for payroll, QuickBooks, scheduling, and client comms. 8GB RAM minimum.",u:"",ul:""},
+{id:"1T6",tt:"Install antivirus — Windows Defender or Malwarebytes Premium (~$40/year)",d:"You'll handle sensitive nurse data (SSN, DOB, licenses). Enable automatic OS updates.",u:"https://www.malwarebytes.com",ul:"Malwarebytes"},
+]},
+{n:"Office Setup & Equipment",c:"office",t:[
+{id:"1O1",tt:"Purchase dedicated office desk (48\" minimum)",d:"IKEA MICKE (~$130), Amazon basics ($100–200), or Office Depot ($150–350). Need a proper workspace for long days.",u:"https://www.officedepot.com/a/browse/desks/",ul:"Office Depot Desks"},
+{id:"1O2",tt:"Purchase ergonomic office chair (~$150–400)",d:"Long hours at the desk. Recommended: Serta Big & Tall, HON Ignition, or Amazon Basics Ergonomic.",u:"https://www.amazon.com/s?k=ergonomic+office+chair",ul:"Ergonomic Chairs"},
+{id:"1O3",tt:"Purchase 2-drawer locking filing cabinet (~$80–150)",d:"For sensitive nurse files (SSN, background checks, licenses) and client contracts. MUST be locked when not in use.",u:"https://www.officedepot.com/a/browse/filing-cabinets/",ul:"Filing Cabinets"},
+{id:"1O4",tt:"Purchase all-in-one printer/scanner — Brother MFC-J4335DW (~$120)",d:"You'll constantly print and scan: I-9s, W-4s, nurse credentials, contracts, invoices. Buy before month 2.",u:"https://www.amazon.com/s?k=brother+all-in-one+printer+scanner",ul:"Printers on Amazon"},
+{id:"1O5",tt:"Purchase cross-cut shredder (~$35–75)",d:"HIPAA requires proper disposal of documents with SSNs and health-adjacent info. Cross-cut only — strip-cut is not HIPAA compliant.",u:"https://www.amazon.com/s?k=cross+cut+shredder+office",ul:"Shredders on Amazon"},
+{id:"1O6",tt:"Purchase office supplies bundle (~$80–120)",d:"Printer paper, hanging file folders, manila envelopes, pens, stapler, tape, sticky notes, binder clips, 3-ring binders. Staples or Office Depot.",u:"https://www.staples.com",ul:"Staples Supplies"},
+{id:"1O7",tt:"Purchase label maker — DYMO or Brother P-Touch (~$30–50)",d:"For labeling nurse files, client files, insurance docs, and legal filings. Buy extra tape cartridges.",u:"https://www.amazon.com/s?k=dymo+label+maker",ul:"Label Makers"},
+{id:"1O8",tt:"Purchase dry-erase whiteboard (36\"x24\") — ~$25–60",d:"Track open shifts, nurse availability, facility clients, and weekly priorities.",u:"https://www.amazon.com/s?k=office+whiteboard",ul:"Whiteboards"},
+{id:"1O9",tt:"Order business cards — Vistaprint (~$20 for 250 cards)",d:"Needed for in-person facility visits starting Month 3. Include: name, title, phone, email, website. Design in Canva (free).",u:"https://www.vistaprint.com/business-cards",ul:"Vistaprint Business Cards"},
+]},
+{n:"Branding & Online Presence",c:"marketing",t:[
+{id:"1M1",tt:"Finalize agency name — verify availability at NY DOS",d:"Check NY DOS entity search, .com domain availability, and Google for no active competitors.",u:"https://apps.dos.ny.gov/publicInquiry/",ul:"NY DOS Name Search"},
+{id:"1M2",tt:"Create agency logo in Canva (free)",d:"Clean professional logo. Download as PNG and SVG. Use consistently across website, business cards, and documents.",u:"https://www.canva.com",ul:"Canva Logo Maker"},
+{id:"1M3",tt:"Set up LinkedIn company page",d:"Facilities will Google you before signing. LinkedIn confirms you're real and professional. Add logo, cover image, and description.",u:"https://www.linkedin.com/company/setup/new/",ul:"Create LinkedIn Page"},
+{id:"1M4",tt:"Set up Facebook Business Page",d:"Facebook is your top nurse recruiting channel. Create a professional page with logo and cover image.",u:"https://www.facebook.com/pages/create/",ul:"Create Facebook Page"},
+]}
+]},
+{id:2,title:"Compliance & Insurance",sub:"Weeks 5–8 · Bind insurance, payroll setup, website, nurse pre-screening",cats:[
+{n:"Insurance — Bind All Policies",c:"insurance",t:[
+{id:"2I1",tt:"Bind Workers' Compensation insurance — NYSIF or private carrier",d:"Legal green light to hire. Cannot place any nurse without this active. Healthcare staffing: $4–7 per $100 payroll. Get your COI the same day you bind.",u:"https://ww3.nysif.com",ul:"NYSIF Workers' Comp"},
+{id:"2I2",tt:"Bind NY Disability Benefits insurance",d:"Mandatory in NY for all W-2 employees. Usually bundled with Workers' Comp — ask your carrier to include it.",u:"https://www.wcb.ny.gov/content/main/DisabilityBenefits/Employer/obligations.jsp",ul:"NY Disability Benefits"},
+{id:"2I3",tt:"Confirm NY Paid Family Leave (PFL) coverage is active",d:"Mandatory in NY, funded through employee payroll deductions (0.373% of wages). Your Workers' Comp carrier will add this.",u:"https://paidfamilyleave.ny.gov/employers",ul:"NY PFL Employer Guide"},
+{id:"2I4",tt:"Bind General Liability insurance ($1M/$2M minimum) — Hiscox",d:"Most nursing homes require a COI showing $1M/$2M before signing. Annual cost: ~$800–1,500.",u:"https://www.hiscox.com/small-business-insurance",ul:"Hiscox Business Insurance"},
+{id:"2I5",tt:"Bind Professional Liability / E&O insurance",d:"Covers your agency if a placed nurse makes a clinical error. LTC facilities increasingly require this. Annual cost: ~$1,000–2,000.",u:"https://www.hiscox.com/small-business-insurance/professional-liability-insurance",ul:"Hiscox Professional Liability"},
+{id:"2I6",tt:"Save all Certificates of Insurance (COIs) to Google Drive",d:"Save all COIs as PDFs. When a facility requests proof, you need to email within 24 hours. Create folder: 'Insurance / COIs / [Year].'",u:"",ul:""},
+]},
+{n:"Legal & Compliance Documents",c:"legal",t:[
+{id:"2L1",tt:"Confirm newspaper publication is running — track 6-week timeline",d:"Get confirmation from both newspapers. Mark start and end date. After 6 weeks, file Certificate of Publication with NY DOS.",u:"https://www.dos.ny.gov/corps/llcpub.html",ul:"NY LLC Publication"},
+{id:"2L2",tt:"Attorney drafts Client Master Service Agreement (MSA)",d:"Key clauses: bill rate per role, NET-21 payment terms, 4-hour cancellation policy, non-solicitation (12 months), insurance indemnification. Attorney fee: ~$800–1,500.",u:"https://www.nysba.org/for-the-public/find-an-attorney/",ul:"Find Healthcare Attorney"},
+{id:"2L3",tt:"Attorney drafts Nurse W-2 Employment Agreement",d:"All nurses are W-2 employees. Agreement covers: at-will employment, per-diem nature, pay rate, conduct, confidentiality, HIPAA obligations.",u:"",ul:""},
+{id:"2L4",tt:"Create nurse onboarding packet (I-9, W-4, direct deposit, handbook)",d:"Every new nurse completes: I-9 (within 3 days of hire), W-4, direct deposit, and handbook acknowledgment. Use DocuSign for e-signatures.",u:"https://www.uscis.gov/i-9",ul:"Download Form I-9"},
+{id:"2L5",tt:"Set up DocuSign for electronic document signing (~$15/month)",d:"For nurse agreements, facility contracts, I-9s, and W-4s. DocuSign Personal or Dropbox Sign.",u:"https://www.docusign.com",ul:"DocuSign"},
+{id:"2L6",tt:"Review HIPAA requirements for healthcare staffing agencies",d:"You'll handle PHI-adjacent data. Understand what is protected and set up appropriate data handling. Review HHS.gov guidance.",u:"https://www.hhs.gov/hipaa/for-professionals/covered-entities/index.html",ul:"HHS HIPAA Guidance"},
+]},
+{n:"Payroll & Financial Systems",c:"financial",t:[
+{id:"2FIN1",tt:"Set up Gusto payroll (~$40/month + $6/employee)",d:"Configure for NY: state tax withholding, NY PFL deduction (0.373%), disability deduction. Run a test payroll before your first nurse hire.",u:"https://gusto.com",ul:"Gusto Payroll"},
+{id:"2FIN2",tt:"Connect Gusto to NY state tax accounts",d:"Link your NY employer tax accounts so Gusto handles NY state income tax withholding and filings automatically.",u:"https://gusto.com",ul:"Gusto NY Tax Setup"},
+{id:"2FIN3",tt:"Set up QuickBooks chart of accounts for a staffing agency",d:"Accounts: Income (Staffing Revenue), COGS (Nurse Wages, Payroll Taxes, Workers' Comp), Expenses. Connect your bank for auto-import.",u:"https://quickbooks.intuit.com",ul:"QuickBooks Setup"},
+{id:"2FIN4",tt:"Create invoice template in QuickBooks for facility billing",d:"Include: agency name/logo, facility info, service date, nurse role, hours, bill rate, total. Set payment terms to NET-21.",u:"https://quickbooks.intuit.com",ul:"QuickBooks Invoicing"},
+]},
+{n:"Technology (continued)",c:"tech",t:[
+{id:"2T1",tt:"Set up WhenIWork scheduling software (~$2.50/user/month)",d:"Nurses self-book available shifts, receive auto-reminders, and confirm attendance. Set up facility locations and shift types.",u:"https://wheniwork.com",ul:"WhenIWork Scheduling"},
+{id:"2T2",tt:"Create Checkr background check account (~$25–50/check)",d:"FCRA-compliant. Required for NY Justice Center CHRC checks before any nurse placement.",u:"https://checkr.com",ul:"Checkr Background Checks"},
+{id:"2T3",tt:"Set up Indeed employer account — post first nurse job listings",d:"Create a free employer account. Budget $5–10/day for sponsored posts. Post RN, LPN, and CNA listings. Emphasize: weekly pay, W-2 employment.",u:"https://employers.indeed.com",ul:"Indeed for Employers"},
+{id:"2T4",tt:"Build and launch agency website — Squarespace (~$23/month)",d:"Pages: Home, For Facilities (vetting process, roles), For Nurses (apply now), Contact. Must be live before in-person visits in Month 3.",u:"https://www.squarespace.com",ul:"Squarespace"},
+{id:"2T5",tt:"Add nurse application form to website — Google Forms or Jotform",d:"Capture: name, contact, license type/number, years experience, LTC experience, available shifts, desired rate.",u:"https://www.jotform.com",ul:"Jotform Forms"},
+{id:"2T6",tt:"Set up Google Business Profile",d:"When facility administrators Google your agency, your profile confirms you're real and professional. Add logo, website, phone, and description.",u:"https://business.google.com",ul:"Google Business Profile"},
+]},
+{n:"Nurse Recruiting — Pre-screening",c:"recruiting",t:[
+{id:"2R1",tt:"Create nurse credentialing checklist (required before any placement)",d:"Before every placement: Active NY license verified on NYSED, current BLS/CPR, TB test within 12 months, COVID status, CHRC cleared, I-9 completed, 2 professional references.",u:"https://www.nysed.gov/prof/nurseregistry.htm",ul:"NYSED License Verification"},
+{id:"2R2",tt:"Verify NY Nurse Aide Registry process for CNAs",d:"Verify every CNA's registry status at the NY DOH before any nursing home placement. Any CNA with findings cannot be placed.",u:"https://www.health.ny.gov/facilities/nursing/nurse_aide_registry/",ul:"NY Nurse Aide Registry"},
+{id:"2R3",tt:"Register agency with NY Justice Center for CHRC background checks",d:"NY requires a CHRC through the Justice Center for anyone working with vulnerable adults. Register your agency now.",u:"https://www.justicecenter.ny.gov/background-check-program",ul:"Justice Center CHRC"},
+{id:"2R4",tt:"Post LPN and CNA job listings on Indeed",d:"Priority roles: LPN with LTC experience, CNA with 1+ year in a nursing home. Budget $5–10/day sponsored.",u:"https://employers.indeed.com",ul:"Post Jobs on Indeed"},
+{id:"2R5",tt:"Join NY nursing Facebook groups — post job openings weekly",d:"Search: 'NY per diem nurses,' 'NYC LPN jobs,' 'New York CNA per diem.' Post weekly with pay range and contact info.",u:"https://www.facebook.com/groups/search/",ul:"Find Nursing Groups on Facebook"},
+{id:"2R6",tt:"Contact nursing school clinical coordinators (CUNY, Nassau CC, Westchester CC)",d:"Email coordinators: 'We're a NY per-diem agency offering flexible shifts for new grads and experienced nurses.' Free, sustainable pipeline.",u:"https://www.cuny.edu/academics/programs/notable/nursing/",ul:"CUNY Nursing Programs"},
+]}
+]},
+{id:3,title:"First Client",sub:"Weeks 9–12 · Cold outreach, in-person visits, first contract, first hires",cats:[
+{n:"Client Sales & Outreach",c:"sales",t:[
+{id:"3S1",tt:"Access NY DOH Nursing Home Profiles — build list of 20 target facilities",d:"Filter for facilities within 30 miles with below-average staffing ratings. Build a Google Sheet: name, address, phone, bed count, staffing score, DON name.",u:"https://profiles.health.ny.gov/nursing_home",ul:"NY DOH Profiles Database"},
+{id:"3S2",tt:"Create agency sales one-pager (PDF) — design in Canva",d:"One page: agency name/logo, who you are (healthcare background), roles you staff, vetting process, contact info, clear CTA. Export as PDF.",u:"https://www.canva.com",ul:"Canva Design"},
+{id:"3S3",tt:"Begin cold call outreach — 5 facilities per week",d:"Call the Director of Nursing (DON) directly. Script under 60 seconds. Lead with your healthcare background as credibility.",u:"",ul:""},
+{id:"3S4",tt:"Send follow-up emails with one-pager attached",d:"Within 24 hours of each call. Subject: 'LPN/CNA Per Diem Coverage — [Facility Name].' 4 sentences max. Follow up at day 7.",u:"",ul:""},
+{id:"3S5",tt:"Schedule and conduct in-person visits to top 5–8 facilities",d:"Bring printed one-pagers in a professional folder. Ask for the DON or staffing coordinator. Lead with your healthcare experience.",u:"",ul:""},
+{id:"3S6",tt:"Set up CRM tracking spreadsheet in Google Sheets",d:"Track: facility name, DON name, date of call, email sent, visit done, status, next action. Update after every touch.",u:"https://docs.google.com/spreadsheets",ul:"Google Sheets"},
+{id:"3S7",tt:"Close first facility contract — offer a trial shift to lower the barrier",d:"'Let us fill one open shift — if satisfied, we do a formal staffing agreement.' Have your MSA ready to sign the same day.",u:"",ul:""},
+{id:"3S8",tt:"File signed client contract — set up client file",d:"Physical and digital file per facility: signed MSA, COIs, billing rate sheet, DON contact, AP contact. Add facility as customer in QuickBooks.",u:"",ul:""},
+]},
+{n:"Nurse Operations — First Hires",c:"operations",t:[
+{id:"3OP1",tt:"Activate first 3–5 nurses on payroll (after confirmed shift only)",d:"Never hire nurses onto payroll before you have a confirmed shift. Once facility confirms, activate pre-screened nurses in Gusto immediately.",u:"",ul:""},
+{id:"3OP2",tt:"Complete I-9 for each new hire within 3 business days",d:"Federal law. Review original documents in person. Keep I-9s in a separate binder — not mixed with other personnel files.",u:"https://www.uscis.gov/i-9",ul:"I-9 Requirements (USCIS)"},
+{id:"3OP3",tt:"Add each nurse to Gusto — complete W-4, set up direct deposit",d:"Set pay schedule to weekly (competitive advantage). Confirm direct deposit banking info.",u:"https://gusto.com",ul:"Gusto Payroll"},
+{id:"3OP4",tt:"Verify NY nursing license for each nurse on NYSED portal",d:"Before any shift: confirm it is active, not expired, not suspended. Print verification page and add to nurse file.",u:"https://www.nysed.gov/prof/nurseregistry.htm",ul:"NYSED Nurse Lookup"},
+{id:"3OP5",tt:"Submit CHRC background check through NY Justice Center",d:"Required for anyone working with vulnerable adults in NY nursing homes. Keep clearance letter in each nurse's file.",u:"https://www.justicecenter.ny.gov/background-check-program",ul:"Justice Center CHRC"},
+{id:"3OP6",tt:"Confirm BLS/CPR certification is current for each nurse",d:"Request actual card (front and back). Must be AHA or ARC certified. If expired, nurse cannot be placed until renewed.",u:"https://www.heart.org/en/cpr/find-a-course",ul:"AHA CPR Renewal"},
+{id:"3OP7",tt:"Confirm TB test within 12 months for each nurse",d:"Request actual lab results — not self-report. 2-step PPD or QuantiFERON TB blood test. Store in nurse file. Re-test annually.",u:"",ul:""},
+{id:"3OP8",tt:"Add nurses to WhenIWork — assign to facility, send app instructions",d:"Set up availability preferences. Assign to appropriate facility. Walk nurses through confirming shifts in the app.",u:"https://wheniwork.com",ul:"WhenIWork"},
+]},
+{n:"Billing & Financial Operations",c:"financial",t:[
+{id:"3BIL1",tt:"Place first nurse shift — confirm with both nurse and facility",d:"Assign shift in WhenIWork. Confirm with nurse. Call facility to confirm nurse name and shift time. Follow up 2 hours before shift.",u:"",ul:""},
+{id:"3BIL2",tt:"Invoice facility the same day each shift is worked",d:"Do not wait. In QuickBooks: nurse role × hours × rate = total. Set NET-21 payment terms. Email invoice immediately.",u:"https://quickbooks.intuit.com",ul:"QuickBooks Invoicing"},
+{id:"3BIL3",tt:"Set up accounts receivable tracking in QuickBooks",d:"Use the AR Aging report weekly. Any invoice past day 10 gets a polite follow-up email.",u:"https://quickbooks.intuit.com",ul:"QuickBooks AR Reports"},
+{id:"3BIL4",tt:"Review weekly cash position every Friday — payroll vs. receivables",d:"Bank balance + expected payments − next payroll = cushion. If below 2 weeks of payroll, slow nurse activation and accelerate invoice follow-up.",u:"",ul:""},
+]}
+]},
+{id:4,title:"Build Momentum",sub:"Weeks 13–17 · 3–5 facilities, 10–15 nurses, consistent weekly revenue",cats:[
+{n:"Client Growth",c:"sales",t:[
+{id:"4S1",tt:"Target and close 2–3 additional facility contracts (total: 3–5)",d:"Continue 4-touch outreach. Use your case study: 'We've covered X shifts at [Facility A] with zero call-outs.'",u:"https://profiles.health.ny.gov/nursing_home",ul:"NY DOH Facility Database"},
+{id:"4S2",tt:"Request written testimonial from your first facility DON",d:"'Would you write 2–3 sentences about your experience with our staffing?' Add to website, LinkedIn, and sales one-pager.",u:"",ul:""},
+{id:"4S3",tt:"Update sales one-pager with real numbers and proof points",d:"Replace generic claims with specifics: 'X shifts filled since [month] — zero abandoned placements.' Reprint and redistribute.",u:"https://www.canva.com",ul:"Canva Design"},
+{id:"4S4",tt:"Research NY Staffing Association (NYSA) membership",d:"NYSA provides networking, compliance updates, and professional resources. Membership adds credibility with facilities.",u:"https://www.nysa.org",ul:"NY Staffing Association"},
+]},
+{n:"Nurse Recruiting & Retention",c:"recruiting",t:[
+{id:"4R1",tt:"Expand nurse pool to 12–15 active, credentialed nurses",d:"Continue all recruiting channels. Priority: 2 nurses per shift type per facility. More nurses than you think you need is always right.",u:"https://employers.indeed.com",ul:"Indeed Dashboard"},
+{id:"4R2",tt:"Activate nurse referral program — announce to all active nurses",d:"'Refer a nurse who completes 3 shifts and earn $200.' Track in Google Sheets. Pay bonus on next payroll run.",u:"",ul:""},
+{id:"4R3",tt:"Build on-call backup list for same-day call-outs",d:"Create a list of nurses who can accept same-day calls. Offer $2–3/hr premium for same-day acceptance.",u:"",ul:""},
+{id:"4R4",tt:"Conduct 30-day check-in calls with all active nurses",d:"10-minute call: How are shifts going? Any issues? What would improve this? Builds loyalty and catches problems early.",u:"",ul:""},
+]},
+{n:"Operations & Compliance",c:"compliance",t:[
+{id:"4C1",tt:"File Certificate of Publication with NY DOS (after 6-week publication)",d:"After publication completes, file both Affidavits with NY DOS ($50 fee). Your LLC is not fully formed until this is filed.",u:"https://www.dos.ny.gov/corps/llcpub.html",ul:"NY DOS Publication Filing"},
+{id:"4C2",tt:"Build credential expiration tracking spreadsheet for all nurses",d:"Track: license renewal date, CPR expiration, TB test due date. Set 60-day reminders. Proactively notify nurses approaching expiration.",u:"",ul:""},
+{id:"4C3",tt:"Verify CNA registry status before each CNA placement",d:"Check NY Nurse Aide Registry before every nursing home placement. Document verification date in nurse's file.",u:"https://www.health.ny.gov/facilities/nursing/nurse_aide_registry/",ul:"NY CNA Registry"},
+{id:"4C4",tt:"Review call-out rate — target under 15% this month",d:"Calculate: (call-outs ÷ scheduled shifts) × 100. Above 15%? Identify high call-out nurses. Address directly.",u:"",ul:""},
+{id:"4C5",tt:"Post required NY labor law posters in your office",d:"Download and print from NY DOL website: minimum wage notice, PFL, disability benefits, Workers' Comp.",u:"https://labor.ny.gov/formsdocs/wp/ec139.pdf",ul:"NY Labor Law Posters"},
+]},
+{n:"Financial Management",c:"financial",t:[
+{id:"4FIN1",tt:"Monthly P&L review in QuickBooks — know your numbers",d:"Pull Profit & Loss report. Calculate gross margin by role. Which facility fills the most hours? Double down on what works.",u:"https://quickbooks.intuit.com",ul:"QuickBooks P&L Report"},
+{id:"4FIN2",tt:"Set up quarterly estimated tax payments schedule",d:"Deadlines: April 15, June 15, September 15, January 15. Work with your accountant to calculate the right amount.",u:"https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes",ul:"IRS Estimated Taxes"},
+{id:"4FIN3",tt:"Evaluate invoice factoring if payroll reserve is under 2 weeks",d:"Triumph Business Capital or Riviera Finance buy invoices at 80–90% of face value immediately. Cost: 2–4%. Better than missing payroll.",u:"https://www.triumphbusinesscapital.com",ul:"Triumph Business Capital"},
+{id:"4FIN4",tt:"Follow up on all invoices past day 10",d:"Run QuickBooks AR Aging report. Any invoice over 10 days: send a polite follow-up email referencing the invoice number and amount.",u:"https://quickbooks.intuit.com",ul:"QuickBooks AR Aging"},
+]}
+]},
+{id:5,title:"Optimize & Stabilize",sub:"Weeks 18–22 · SOPs, credential audit, cost review, potential first hire",cats:[
+{n:"Operations & Process",c:"operations",t:[
+{id:"5OP1",tt:"Reduce call-out rate to under 10%",d:"Formal attendance policy: first call-out in 60 days = verbal reminder. Second = written warning. Third = removed from active roster.",u:"",ul:""},
+{id:"5OP2",tt:"Write SOPs for 5 core processes",d:"Document in Google Docs: nurse onboarding, filling an open shift, handling a same-day call-out, invoicing a facility, credential expiration tracking.",u:"https://docs.google.com",ul:"Google Docs"},
+{id:"5OP3",tt:"Conduct full credential audit on all active nurses",d:"Pull every nurse file. Verify: license active, BLS current, TB not expired, background check current, I-9 on file. Any gap = 7-day notice.",u:"https://www.nysed.gov/prof/nurseregistry.htm",ul:"NYSED License Verification"},
+{id:"5OP4",tt:"Set up credential expiration tracking with automatic alerts",d:"Google Sheets with conditional formatting for credentials expiring within 60 days. Consider Credentially software for 20+ nurses.",u:"https://www.credentially.com",ul:"Credentially Software"},
+{id:"5OP5",tt:"Evaluate hiring part-time scheduler/admin (~$20/hr, 20hrs/week)",d:"Managing 15+ nurses across 5+ facilities: scheduling volume becomes a full-time job. A part-time scheduler frees you to focus on sales.",u:"https://www.ziprecruiter.com/post-jobs",ul:"ZipRecruiter"},
+{id:"5OP6",tt:"Create nurse employee handbook (10–15 pages, PDF)",d:"Cover: W-2 employment terms, scheduling expectations, attendance policy, HIPAA obligations, professional conduct, pay schedule.",u:"",ul:""},
+]},
+{n:"Financial Review",c:"financial",t:[
+{id:"5FIN1",tt:"5-month P&L review with a CPA",d:"Work with a CPA: gross margin by role, overhead as % of revenue, effective tax rate, quarterly tax compliance.",u:"https://www.1800accountant.com",ul:"1-800Accountant NY"},
+{id:"5FIN2",tt:"Begin modest owner draws if 2 consecutive profitable months",d:"Only draw if payroll reserve covers 3+ weeks. Recommended: max $1,500–2,000/month per partner. Document draws in QuickBooks.",u:"",ul:""},
+{id:"5FIN3",tt:"Update Workers' Comp payroll estimate with carrier (mid-year)",d:"If actual payroll is higher than estimated, update now to avoid a large lump-sum bill at year-end audit.",u:"https://ww3.nysif.com",ul:"NYSIF Policy Management"},
+{id:"5FIN4",tt:"Review billing rates — consider increases with established facilities",d:"After 4–5 months of reliable service with zero call-outs, consider a 3–5% rate increase at contract renewal.",u:"",ul:""},
+]},
+{n:"Technology Review",c:"tech",t:[
+{id:"5T1",tt:"Audit all active software subscriptions — cut unused tools",d:"Review: Google Workspace, QuickBooks, Gusto, WhenIWork, OpenPhone, DocuSign, website, Indeed, Checkr. Cut anything unused in 30 days.",u:"",ul:""},
+{id:"5T2",tt:"Set up automated invoice reminders in QuickBooks",d:"Configure QuickBooks to auto-send payment reminders on day 7, 14, and 21. Reduces manual follow-up burden.",u:"https://quickbooks.intuit.com",ul:"QuickBooks Auto-Reminders"},
+]},
+{n:"Marketing & Growth Prep",c:"marketing",t:[
+{id:"5M1",tt:"Update agency website with month 5 results and DON testimonial",d:"Add real numbers: 'X nurses placed,' 'X facilities served,' 'X shifts filled.' Add the DON testimonial. Momentum converts better.",u:"https://www.squarespace.com",ul:"Update Website"},
+{id:"5M2",tt:"Post monthly LinkedIn update on agency milestones",d:"Share: 'We've filled X per-diem nursing shifts for LTC facilities in the NY metro area.' Builds visibility and attracts facility leads.",u:"https://www.linkedin.com",ul:"LinkedIn Company Page"},
+{id:"5M3",tt:"Attend a NY healthcare or nursing association event",d:"In-person networking gives access to DONs and administrators outside cold calls. Search: NYSHA events, HANYS events, ANA-NY.",u:"https://www.nysha.org",ul:"NY State Health Facilities Assoc."},
+]}
+]},
+{id:6,title:"Scale & Revenue",sub:"Weeks 23–26 · 10+ facilities, 25+ nurses, $40K+ monthly revenue target",cats:[
+{n:"Business Growth",c:"growth",t:[
+{id:"6G1",tt:"Target 2–3 larger LTC facility groups or chains",d:"With a track record, approach mid-size chains. Research: Centers Health Care, Archipelago Healthcare, Archcare. Prepare a capabilities deck.",u:"https://profiles.health.ny.gov/nursing_home",ul:"NY DOH Facility Search"},
+{id:"6G2",tt:"Expand nurse pool to 25–30 active nurses",d:"Target: 3 nurses per shift type per facility as backup. Build geographic clusters near each facility to reduce commute call-outs.",u:"https://employers.indeed.com",ul:"Indeed Recruiting"},
+{id:"6G3",tt:"Research Joint Commission certification for healthcare staffing",d:"Not required for nursing homes, but opens doors to hospital contracts (higher margins). Begin application research. Budget: ~$2,000–4,000.",u:"https://www.jointcommission.org/what-we-offer/certification/certifications-by-setting/health-care-staffing-services-certification/",ul:"Joint Commission Certification"},
+{id:"6G4",tt:"Explore expanding to home care agency staffing",d:"Home care agencies need per-diem CNAs and HHAs. Expanding to include home care can increase shift volume 30–50%.",u:"https://www.health.ny.gov/facilities/home_care/",ul:"NY Home Care Agency Directory"},
+]},
+{n:"Financial Milestones",c:"financial",t:[
+{id:"6FIN1",tt:"Full 6-month P&L review with CPA — set 12-month revenue goal",d:"Comprehensive review: effective margin per role, overhead as % of revenue, 12-month projection. Write the goal down and share with your partner.",u:"https://www.1800accountant.com",ul:"Schedule CPA Meeting"},
+{id:"6FIN2",tt:"Apply for business line of credit ($25K–$50K) — Mercury or Chase Ink",d:"After 6 months of bank statements, apply for a credit line as a safety net for payroll. Use as safety net only.",u:"https://mercury.com/business-credit",ul:"Mercury Business Credit"},
+{id:"6FIN3",tt:"Set up SEP-IRA or Solo 401(k) for co-founders",d:"SEP-IRA allows contributions up to 25% of net self-employment income. Consult your CPA on which is better for your tax situation.",u:"https://www.fidelity.com/retirement-ira/small-business/sep-ira/overview",ul:"Fidelity SEP-IRA"},
+{id:"6FIN4",tt:"File NY LLC Biennial Statement (due within 2 years of formation)",d:"NY requires LLCs to file a biennial statement every 2 years. Fee: $9. Set a calendar reminder now so it doesn't lapse.",u:"https://www.dos.ny.gov/corps/llcguide.html",ul:"NY LLC Biennial Filing"},
+{id:"6FIN5",tt:"Review Workers' Comp policy — prepare for year 1 audit",d:"Workers' Comp is audited annually. Organize your QuickBooks payroll reports. Underpaying = additional premium bill.",u:"https://ww3.nysif.com",ul:"NYSIF Audit Prep"},
+]},
+{n:"Legal & Compliance — Year 1 Review",c:"compliance",t:[
+{id:"6L1",tt:"Annual business review with your NY healthcare attorney",d:"1-hour review: Are client contracts still appropriate? Do nurse agreements need updates? Any new NY staffing regulations? Budget: $200–400.",u:"https://www.nysba.org/for-the-public/find-an-attorney/",ul:"Find Healthcare Attorney"},
+{id:"6L2",tt:"Confirm all NY labor law posters are current — reprint if needed",d:"NY labor law changes frequently. Download the latest posters from NY DOL website and replace any outdated notices.",u:"https://labor.ny.gov/formsdocs/wp/ec139.pdf",ul:"NY Labor Law Posters"},
+{id:"6L3",tt:"Conduct HIPAA compliance self-audit",d:"Review data security: Are nurse files in Google Drive with proper access controls? Physical files locked? Sensitive documents shredded? Strong, unique passwords?",u:"https://www.hhs.gov/hipaa/for-professionals/security/guidance/cybersecurity/index.html",ul:"HHS HIPAA Security Guidance"},
+{id:"6L4",tt:"Review and update all nurse employment agreements",d:"Any change to pay rates must be documented in updated agreements. Use DocuSign to have nurses re-sign.",u:"https://www.docusign.com",ul:"DocuSign"},
+]},
+{n:"Team & HR Development",c:"operations",t:[
+{id:"6HR1",tt:"Consider hiring full-time operations coordinator if volume demands",d:"If placing 500+ hours/week, hire a dedicated coordinator ($40K–$55K/year) for daily scheduling, credentialing, onboarding, and invoice tracking.",u:"https://www.ziprecruiter.com/post-jobs",ul:"ZipRecruiter"},
+{id:"6HR2",tt:"Evaluate health insurance options via NY State of Health SHOP",d:"If hiring full-time staff, explore group health plans through NY SHOP marketplace.",u:"https://nystateofhealth.ny.gov/agent/hx_brokerLandingPage?exitPage=SHOP",ul:"NY SHOP Health Insurance"},
+]},
+{n:"Strategic Planning — Year 2",c:"growth",t:[
+{id:"6SP1",tt:"Write your 12-month growth plan (Year 2 roadmap)",d:"With 6 months of data, write a simple plan: revenue target, facilities goal, nurses goal, new service lines, planned hires. Revisit quarterly.",u:"",ul:""},
+{id:"6SP2",tt:"Research NY Staffing Association full membership and events calendar",d:"NYSA membership gives access to legal resources, compliance updates, networking events, and benchmarking data.",u:"https://www.nysa.org",ul:"NYSA Membership"},
+{id:"6SP3",tt:"Evaluate travel nursing program for months 9–12",d:"Travel nursing requires significantly more infrastructure. Research now. Vivian Health runs a marketplace you can eventually list on.",u:"https://www.vivian.com",ul:"Vivian Health Platform"},
+]}
+]}
+];
+
+/* ─── HELPERS ─────────────────────────────────────── */
+function allTasks(){const a=[];D.forEach(m=>m.cats.forEach(c=>c.t.forEach(t=>a.push({...t,monthId:m.id,cat:c.c}))));return a;}
+function monthTasks(mid){const a=[];const m=D.find(x=>x.id===mid);if(m)m.cats.forEach(c=>c.t.forEach(t=>a.push(t)));return a;}
+function isDone(id){return appState&&appState.taskState&&appState.taskState[id]&&appState.taskState[id].done;}
+function daysAgo(ts){return Math.floor((Date.now()-ts)/(1000*60*60*24));}
+function fmtDate(ts){return new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+
+/* ─── API CALLS ─────────────────────────────────── */
+async function fetchState(){
+  try{const r=await fetch(API+'?action=state');return await r.json();}
+  catch{return{taskState:{},unlockedMonths:[1],unlockDates:{'1':Date.now()}};}
+}
+async function postAPI(body){
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return await r.json();}
+  catch{return{error:'Network error'};}
+}
+
+/* ─── TOGGLE TASK ─────────────────────────────── */
+async function toggleTask(id){
+  const res=await postAPI({action:'toggle',taskId:id});
+  if(res.success){
+    if(!appState.taskState[id])appState.taskState[id]={};
+    appState.taskState[id].done=res.done;
+    appState.taskState[id].doneAt=res.done?Date.now():null;
+    const card=document.getElementById('card'+id);
+    const chk=document.getElementById('chk'+id);
+    if(card)card.classList.toggle('done',res.done);
+    if(chk){chk.classList.toggle('on',res.done);chk.setAttribute('aria-checked',res.done);}
+    updateClientStats();
+  }
+}
+
+/* ─── SAVE NOTE (debounced) ───────────────────── */
+const noteTimers={};
+function scheduleNote(id,note){
+  clearTimeout(noteTimers[id]);
+  noteTimers[id]=setTimeout(async()=>{
+    await postAPI({action:'note',taskId:id,note});
+    if(!appState.taskState[id])appState.taskState[id]={};
+    appState.taskState[id].notes=note;
+  },800);
+}
+
+/* ─── CLIENT STATS ────────────────────────────── */
+function updateClientStats(){
+  const unlocked=appState.unlockedMonths||[1];
+  let tot=0,dn=0;
+  unlocked.forEach(mid=>{const ts=monthTasks(mid);tot+=ts.length;ts.forEach(t=>{if(isDone(t.id))dn++;});});
+  document.getElementById('cDone').textContent=dn;
+  document.getElementById('cTotal').textContent=tot;
+  const p=tot?Math.round(dn/tot*100):0;
+  document.getElementById('cOBar').style.width=p+'%';
+  unlocked.forEach(mid=>{
+    const ts=monthTasks(mid);
+    const d=ts.filter(t=>isDone(t.id)).length;
+    const pp=ts.length?Math.round(d/ts.length*100):0;
+    const bar=document.getElementById('mbar'+mid);
+    const pct=document.getElementById('mpct'+mid);
+    const cnt=document.getElementById('mcnt'+mid);
+    if(bar)bar.style.width=pp+'%';
+    if(pct)pct.textContent=pp+'%';
+    if(cnt)cnt.textContent=d+' of '+ts.length+' tasks complete';
+    const tab=document.getElementById('ctab'+mid);
+    if(tab)tab.querySelector('.t-pct').textContent=pp+'%';
+  });
+}
+
+/* ─── BUILD CLIENT VIEW ───────────────────────── */
+function buildClientView(){
+  const unlocked=appState.unlockedMonths||[1];
+  const tabs=document.getElementById('cTabs');
+  const panels=document.getElementById('cPanels');
+  tabs.innerHTML='';panels.innerHTML='';
+
+  D.forEach((m,mi)=>{
+    const isUnlocked=unlocked.includes(m.id);
+    // Tab
+    const btn=document.createElement('button');
+    btn.className='mtab'+(mi===0&&isUnlocked?' active':'');
+    btn.id='ctab'+m.id;
+    btn.innerHTML=`<span class="t-num">Month ${m.id}</span>${m.title}<span class="t-pct">0%</span>`;
+    if(isUnlocked)btn.onclick=()=>selTab(m.id);
+    else btn.style.opacity='0.4';
+    tabs.appendChild(btn);
+
+    // Panel
+    const panel=document.createElement('div');
+    panel.className='panel'+(mi===0&&isUnlocked?' active':'');
+    panel.id='cpanel'+m.id;
+
+    if(!isUnlocked){
+      panel.innerHTML=`<div class="locked-panel"><div class="lock-icon">🔒</div><div class="lock-title">Month ${m.id}: ${m.title}</div><div class="lock-sub">This month will be unlocked by your consultant when you're ready to move forward. Focus on completing Month ${m.id-1} first.</div></div>`;
+    } else {
+      const ts=monthTasks(m.id);
+      const dn=ts.filter(t=>isDone(t.id)).length;
+      panel.innerHTML=`<div class="mhdr"><div class="mhdr-row"><div><div class="m-title">Month ${m.id}: ${m.title}</div><div class="m-sub">${m.sub}</div></div><div class="m-pct" id="mpct${m.id}">0%</div></div><div class="mbar"><div class="mbar-fill" id="mbar${m.id}" style="width:0%"></div></div><div class="m-cnt" id="mcnt${m.id}">${dn} of ${ts.length} tasks complete</div></div>`;
+      m.cats.forEach(cat=>{
+        const cs=CS[cat.c]||CS.operations;
+        const sec=document.createElement('div');
+        sec.className='cat-sec';
+        sec.innerHTML=`<div class="cat-lbl"><span class="cat-dot" style="background:${cs.dot}"></span>${cat.n}</div>`;
+        cat.t.forEach(task=>{
+          const done=isDone(task.id);
+          const notes=(appState.taskState[task.id]&&appState.taskState[task.id].notes)||'';
+          const card=document.createElement('div');
+          card.className='tcard'+(done?' done':'');
+          card.id='card'+task.id;
+          const lh=task.u?`<a class="t-link" href="${task.u}" target="_blank" rel="noopener noreferrer">&#x1F517; ${task.ul}</a>`:'';
+          card.innerHTML=`<div class="t-main"><div class="chk${done?' on':''}" id="chk${task.id}" role="checkbox" aria-checked="${done}" tabindex="0"><svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3.2 5.7L8 1" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="t-body"><div class="t-row"><span class="t-title">${task.tt}</span><span class="badge" style="background:${cs.bg};color:${cs.tx}">${cs.lb}</span></div></div><span class="chev">&#9660;</span></div><div class="tdet"><p class="t-desc">${task.d}</p>${lh}<div class="n-lbl">Your notes</div><textarea class="t-notes" placeholder="Add notes, contacts, dates, status…" id="notes${task.id}">${notes}</textarea></div>`;
+          const chk=card.querySelector('.chk');
+          chk.addEventListener('click',e=>{e.stopPropagation();toggleTask(task.id);});
+          chk.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggleTask(task.id);}});
+          card.querySelector('.t-main').addEventListener('click',e=>{if(e.target.closest('.chk'))return;card.classList.toggle('open');});
+          const ta=card.querySelector('.t-notes');
+          ta.addEventListener('input',()=>scheduleNote(task.id,ta.value));
+          ta.addEventListener('click',e=>e.stopPropagation());
+          sec.appendChild(card);
+        });
+        panel.appendChild(sec);
+      });
+    }
+    panels.appendChild(panel);
+  });
+
+  // Select first unlocked tab
+  const firstUnlocked=D.find(m=>unlocked.includes(m.id));
+  if(firstUnlocked)selTab(firstUnlocked.id);
+  updateClientStats();
+}
+
+function selTab(mid){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+  const p=document.getElementById('cpanel'+mid);
+  const b=document.getElementById('ctab'+mid);
+  if(p)p.classList.add('active');
+  if(b)b.classList.add('active');
+}
+
+/* ─── CONSULTANT VIEW ────────────────────────── */
+async function submitPin(){
+  const pin=document.getElementById('pinInput').value.trim();
+  document.getElementById('pinErr').textContent='';
+  if(!pin){document.getElementById('pinErr').textContent='Please enter your PIN.';return;}
+  const res=await fetch(API+'?action=dashboard&pin='+encodeURIComponent(pin));
+  if(res.status===401){document.getElementById('pinErr').textContent='Invalid PIN. Please try again.';return;}
+  if(!res.ok){document.getElementById('pinErr').textContent='Connection error. Please try again.';return;}
+  const data=await res.json();
+  consultPin=pin;
+  appState={taskState:data.taskState||{},unlockedMonths:data.unlockedMonths||[1],unlockDates:data.unlockDates||{}};
+  showConsultant();
+}
+
+function showConsultant(){
+  document.getElementById('pinView').style.display='none';
+  document.getElementById('clientView').style.display='none';
+  document.getElementById('consultView').style.display='block';
+  buildConsultantView();
+}
+function showClient(){
+  document.getElementById('pinView').style.display='none';
+  document.getElementById('consultView').style.display='none';
+  document.getElementById('clientView').style.display='block';
+  buildClientView();
+}
+
+function buildConsultantView(){
+  const tasks=allTasks();
+  const done=tasks.filter(t=>isDone(t.id)).length;
+  const unlocked=appState.unlockedMonths||[1];
+  const ud=appState.unlockDates||{};
+
+  // Calculate behind tasks
+  let behind=0;
+  tasks.forEach(t=>{
+    if(!isDone(t.id)&&unlocked.includes(t.monthId)){
+      const unlockTs=ud[String(t.monthId)];
+      if(unlockTs&&daysAgo(unlockTs)>28)behind++;
+    }
+  });
+
+  // Notes count
+  const notesCount=tasks.filter(t=>appState.taskState[t.id]&&appState.taskState[t.id].notes&&appState.taskState[t.id].notes.trim()).length;
+
+  // Metrics
+  const pct=tasks.length?Math.round(done/tasks.length*100):0;
+  document.getElementById('cMetrics').innerHTML=`
+    <div class="metric"><div class="metric-n navy">${pct}%</div><div class="metric-l">Overall complete</div></div>
+    <div class="metric"><div class="metric-n green">${done}/${tasks.length}</div><div class="metric-l">Tasks completed</div></div>
+    <div class="metric"><div class="metric-n amber">${unlocked.length}/6</div><div class="metric-l">Months unlocked</div></div>
+    <div class="metric"><div class="metric-n ${behind>0?'red':'green'}">${behind}</div><div class="metric-l">Tasks behind schedule</div></div>
+    <div class="metric"><div class="metric-n navy">${notesCount}</div><div class="metric-l">Notes from Lawry</div></div>
+  `;
+
+  // Month control grid
+  const grid=document.getElementById('mcGrid');
+  grid.innerHTML='';
+  D.forEach(m=>{
+    const isUnlocked=unlocked.includes(m.id);
+    const mts=monthTasks(m.id);
+    const mdn=mts.filter(t=>isDone(t.id)).length;
+    const mp=mts.length?Math.round(mdn/mts.length*100):0;
+    const unlockTs=ud[String(m.id)];
+    const days=unlockTs?daysAgo(unlockTs):null;
+    const mbehind=isUnlocked?mts.filter(t=>!isDone(t.id)&&unlockTs&&daysAgo(unlockTs)>28).length:0;
+
+    const card=document.createElement('div');
+    card.className='mc-card'+(isUnlocked?'':' locked');
+    card.innerHTML=`
+      <div class="mc-top">
+        <div class="mc-title">Month ${m.id}: ${m.title}</div>
+        <span class="mc-status ${isUnlocked?'unlocked':'locked'}">${isUnlocked?'Unlocked':'Locked'}</span>
+      </div>
+      <div class="mc-bar"><div class="mc-bar-fill" style="width:${isUnlocked?mp:0}%"></div></div>
+      <div class="mc-row">
+        <span>${isUnlocked?mdn+' / '+mts.length+' done':'Not started'}</span>
+        ${isUnlocked&&days!==null?`<span class="mc-days">Unlocked ${days} day${days!==1?'s':''} ago${unlockTs?` (${fmtDate(unlockTs)})`:''}</span>`:''}
+      </div>
+      ${mbehind>0?`<div class="mc-behind">⚠ ${mbehind} task${mbehind!==1?'s':''} behind schedule (&gt;28 days)</div>`:''}
+      <div>
+        ${isUnlocked&&m.id>1?`<button class="mc-btn lock" onclick="doLock(${m.id})">🔒 Lock month</button>`:''}
+        ${!isUnlocked?`<button class="mc-btn unlock" onclick="doUnlock(${m.id})">🔓 Unlock month ${m.id}</button>`:''}
+        ${isUnlocked&&m.id===1?`<span style="font-size:11px;color:#1A7F6E">Always unlocked</span>`:''}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  buildIncomplete();
+  buildNotes();
+}
+
+async function doUnlock(month){
+  const res=await postAPI({action:'unlock',month,pin:consultPin});
+  if(res.error){alert('Error: '+res.error);return;}
+  appState.unlockedMonths=res.unlockedMonths;
+  if(!appState.unlockDates)appState.unlockDates={};
+  appState.unlockDates[String(month)]=Date.now();
+  buildConsultantView();
+  buildClientView();
+}
+async function doLock(month){
+  if(!confirm('Lock Month '+month+'? Lawry will not be able to see or check tasks in this month until you unlock it again.'))return;
+  const res=await postAPI({action:'lock',month,pin:consultPin});
+  if(res.error){alert('Error: '+res.error);return;}
+  appState.unlockedMonths=res.unlockedMonths;
+  buildConsultantView();
+  buildClientView();
+}
+
+function buildIncomplete(){
+  const unlocked=appState.unlockedMonths||[1];
+  const ud=appState.unlockDates||{};
+  const el=document.getElementById('dtab0');
+  let html='';
+  let anyIncomplete=false;
+
+  D.forEach(m=>{
+    if(!unlocked.includes(m.id))return;
+    const incomplete=[];
+    m.cats.forEach(cat=>{
+      cat.t.forEach(task=>{
+        if(!isDone(task.id)){
+          const unlockTs=ud[String(m.id)];
+          const isBehind=unlockTs&&daysAgo(unlockTs)>28;
+          const cs=CS[cat.c]||CS.operations;
+          incomplete.push({task,cat,cs,isBehind});
+        }
+      });
+    });
+    if(incomplete.length===0)return;
+    anyIncomplete=true;
+    const mts=monthTasks(m.id);
+    const mdn=mts.filter(t=>isDone(t.id)).length;
+    const remaining=mts.length-mdn;
+    const behindCount=incomplete.filter(x=>x.isBehind).length;
+    html+=`<div class="inc-month-group"><div class="inc-month-title"><span>Month ${m.id}: ${m.title}</span><span class="inc-count${remaining===0?' ok':''}">${remaining} remaining${behindCount>0?' · ⚠ '+behindCount+' behind':''}</span></div>`;
+    incomplete.forEach(({task,cat,cs,isBehind})=>{
+      html+=`<div class="inc-task${isBehind?' behind':''}">
+        <span class="inc-dot" style="background:${cs.dot}"></span>
+        <span style="flex:1;font-size:12px">${task.tt}</span>
+        <span class="inc-badge" style="background:${cs.bg};color:${cs.tx}">${cs.lb}</span>
+        ${isBehind?'<span class="behind-tag">Behind</span>':''}
+      </div>`;
+    });
+    html+='</div>';
+  });
+
+  el.innerHTML=anyIncomplete?html:'<div class="empty-state">🎉 All tasks in unlocked months are complete!</div>';
+}
+
+function buildNotes(){
+  const el=document.getElementById('dtab1');
+  let html='';
+  let anyNotes=false;
+  D.forEach(m=>{
+    m.cats.forEach(cat=>{
+      const cs=CS[cat.c]||CS.operations;
+      cat.t.forEach(task=>{
+        const n=appState.taskState[task.id]&&appState.taskState[task.id].notes;
+        if(!n||!n.trim())return;
+        anyNotes=true;
+        const doneTs=appState.taskState[task.id].doneAt;
+        html+=`<div class="note-card">
+          <div class="note-task-title">${task.tt}</div>
+          <div class="note-meta">
+            <span class="inc-badge" style="background:${cs.bg};color:${cs.tx}">${cs.lb}</span>
+            <span>Month ${m.id}: ${m.title}</span>
+            ${isDone(task.id)&&doneTs?`<span style="color:#1A7F6E;font-size:11px">✓ Completed ${fmtDate(doneTs)}</span>`:''}
+          </div>
+          <div class="note-text">${n.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+        </div>`;
+      });
+    });
+  });
+  el.innerHTML=anyNotes?html:'<div class="empty-state">No notes from Lawry yet. Notes will appear here as they are added.</div>';
+}
+
+function switchDTab(idx,btn){
+  document.querySelectorAll('.dtab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.dtab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dtab'+idx).classList.add('active');
+}
+
+/* ─── INIT ────────────────────────────────────── */
+async function init(){
+  // Check if consultant mode from URL
+  const isConsultant=window.location.search.includes('consultant');
+
+  appState=await fetchState();
+
+  document.getElementById('loading').style.display='none';
+
+  if(isConsultant){
+    document.getElementById('pinView').style.display='flex';
+    document.getElementById('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitPin();});
+  } else {
+    document.getElementById('clientView').style.display='block';
+    buildClientView();
+  }
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "lawry-staffing-tracker",
+  "version": "2.0.0",
+  "description": "Lawry's 6-month NY nursing staffing agency launch tracker",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.0.0"
+  }
+}
